@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.servlet.ServletException;
@@ -16,45 +17,137 @@ import javax.servlet.http.HttpServletResponse;
 
 public class itemServlet extends HttpServlet {
 
+//    @Override
+//    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+//            throws ServletException, IOException {
+//
+//        System.out.println(req.getParameter("itemname"));
+//        PrintWriter out = resp.getWriter();
+//
+//        try {
+//            String itemname = req.getParameter("itemname");
+//            String remarks = req.getParameter("remarks");
+//            int price = Integer.valueOf(req.getParameter("price"));
+//            int quantity = Integer.valueOf(req.getParameter("quantity"));
+//            
+//
+//            Connection con = DBConnect.getConnection();
+//
+//            Item item = new Item();
+//            item.setItemname(itemname);
+//            item.setPrice(price);
+//            item.setQuantity(quantity);
+//            item.setRemarks(remarks);
+//            
+//            if(req.getParameter("id")!=null){
+//                int id=Integer.valueOf(req.getParameter("id"));
+//                item.setId(id);
+//                item.update();
+//                out.println("Data Updated successfully...............");
+//            }else{
+//                 item.save();
+//                 out.println("Data Inserted successfully..");
+//            }
+//           
+//
+//            
+//
+//        } catch (Exception ex) {
+//            out.println("error " + ex.getMessage());
+//        }
+//    }
+    
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
+protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
 
-        System.out.println(req.getParameter("itemname"));
-        PrintWriter out = resp.getWriter();
+    PrintWriter out = resp.getWriter();
 
-        try {
-            String itemname = req.getParameter("itemname");
-            String remarks = req.getParameter("remarks");
-            int price = Integer.valueOf(req.getParameter("price"));
-            int quantity = Integer.valueOf(req.getParameter("quantity"));
-            
+    try {
+if ("purchase".equals(req.getParameter("action"))) {
 
-            Connection con = DBConnect.getConnection();
+    int itemId = Integer.parseInt(req.getParameter("itemId"));
+    int buyQty = Integer.parseInt(req.getParameter("buyQty"));
+
+    Item item = new Item();
+    item.setId(itemId);
+
+    // Fetch item details first
+    item.loadFromDB(); // <-- you need a method to load item_name, price, quantity
+
+    boolean success = item.decreaseStock(buyQty);
+
+    if (success) {
+        // Record sale
+        Connection con = DBConnect.getConnection();
+        String sql = "INSERT INTO sales(item_id, item_name, price, quantity, total) VALUES(?,?,?,?,?)";
+        PreparedStatement ps = con.prepareStatement(sql);
+        ps.setInt(1, itemId);
+        ps.setString(2, item.getItemname()); // make sure getItemname() returns correct value
+        ps.setInt(3, item.getPrice());
+        ps.setInt(4, buyQty);
+        ps.setInt(5, item.getPrice() * buyQty);
+        ps.executeUpdate();
+
+        resp.getWriter().println("Purchase successful. Stock updated and sale recorded.");
+    } else {
+        resp.getWriter().println("Not enough stock available.");
+    }
+    return;
+}
+
+
+
+        /* =======================
+           PURCHASE / STOCK UPDATE
+           ======================= */
+        if ("purchase".equals(req.getParameter("action"))) {
+
+            int itemId = Integer.parseInt(req.getParameter("itemId"));
+            int buyQty = Integer.parseInt(req.getParameter("buyQty"));
 
             Item item = new Item();
-            item.setItemname(itemname);
-            item.setPrice(price);
-            item.setQuantity(quantity);
-            item.setRemarks(remarks);
-            
-            if(req.getParameter("id")!=null){
-                int id=Integer.valueOf(req.getParameter("id"));
-                item.setId(id);
-                item.update();
-                out.println("Data Updated successfully...............");
-            }else{
-                 item.save();
-                 out.println("Data Inserted successfully..");
+            item.setId(itemId);
+
+            boolean success = item.decreaseStock(buyQty);
+
+            if (success) {
+                out.println("Purchase successful. Stock updated.");
+            } else {
+                out.println("Not enough stock available.");
             }
-           
-
-            
-
-        } catch (Exception ex) {
-            out.println("error " + ex.getMessage());
+            return;
         }
+
+        /* =======================
+           INSERT / UPDATE ITEM
+           ======================= */
+        String itemname = req.getParameter("itemname");
+        String remarks = req.getParameter("remarks");
+        int price = Integer.parseInt(req.getParameter("price"));
+        int quantity = Integer.parseInt(req.getParameter("quantity"));
+
+        Item item = new Item();
+        item.setItemname(itemname);
+        item.setPrice(price);
+        item.setQuantity(quantity);
+        item.setRemarks(remarks);
+
+        if (req.getParameter("id") != null) {
+            int id = Integer.parseInt(req.getParameter("id"));
+            item.setId(id);
+            item.update();
+            out.println("Data Updated successfully.");
+        } else {
+            item.save();
+            out.println("Data Inserted successfully.");
+        }
+
+    } catch (Exception ex) {
+        out.println("Error: " + ex.getMessage());
     }
+}
+
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

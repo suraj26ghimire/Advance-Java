@@ -1,6 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app version="4.0" xmlns="http://xmlns.jcp.org/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd">
-       <session-config>
+    <servlet>
+        <servlet-name>LifeCycleServlet</servlet-name>
+        <servlet-class>Test.LifeCycleServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>UserServlet1</servlet-name>
+        <servlet-class>Test.UserServlet1</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ImageUploadServlet</servlet-name>
+        <url-pattern>/ImageUploadServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>InsertServlet</servlet-name>
+        <url-pattern>/InsertServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>LifeCycleServlet</servlet-name>
+        <url-pattern>/LifeCycleServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>UserServlet1</servlet-name>
+        <url-pattern>/UserServlet1</url-pattern>
+    </servlet-mapping>
+    <servlet>
+        <servlet-name>SalesServlet</servlet-name>
+        <servlet-class>Controller.SalesServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SalesServlet</servlet-name>
+        <url-pattern>/SalesServlet</url-pattern>
+    </servlet-mapping>
+
+    <session-config>
         <session-timeout>
             30
         </session-timeout>
@@ -13,14 +46,20 @@
         <servlet-name>itemServelet</servlet-name>
         <servlet-class>Controller.itemServlet</servlet-class>
     </servlet>
-     <servlet-mapping>
+    <servlet>
+        <servlet-name>ImageUploadServlet</servlet-name>
+        <servlet-class>Test.ImageUploadServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>InsertServlet</servlet-name>
+        <servlet-class>Test.InsertServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
         <servlet-name>itemServelet</servlet-name>
         <url-pattern>/item</url-pattern>
     </servlet-mapping>
-
     <servlet-mapping>
         <servlet-name>abcd</servlet-name>
         <url-pattern>/new</url-pattern>
     </servlet-mapping>
-    
 </web-app>

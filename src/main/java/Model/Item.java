@@ -27,12 +27,10 @@ public class Item {
 
     private String itemname, remarks;
     private int quantity, price, id;
-    
+
     // Pagination members
-private CachedRowSet crs;
-private int pageSize = 5; 
-
-
+    private CachedRowSet crs;
+    private int pageSize = 5;
 
     public String getItemname() {
         return itemname;
@@ -175,97 +173,141 @@ private int pageSize = 5;
         data[4] = rs.getString("remarks");
         return data;
     }
-    
-    
+
     public void initPagination() throws SQLException {
-    crs = RowSetProvider.newFactory().createCachedRowSet();
-    crs.setUrl("jdbc:mysql://localhost/grocery");
-    crs.setUsername("root");
-    crs.setPassword("");
-    crs.setCommand("SELECT * FROM tbl_item");
-    crs.setPageSize(pageSize);
-    crs.execute();
-}
-
-public void showCurrentPage() throws SQLException {
-    crs.beforeFirst();
-    int rows = 0;
-    while (crs.next()) {
-        System.out.println(
-            crs.getInt("id") + " | " +
-            crs.getString("itemname") + " | " +
-            crs.getInt("price") + " | " +
-            crs.getInt("quantity") + " | " +
-            crs.getString("remarks")
-        );
-        rows++;
-        if (rows >= pageSize) break;
+        crs = RowSetProvider.newFactory().createCachedRowSet();
+        crs.setUrl("jdbc:mysql://localhost/grocery");
+        crs.setUsername("root");
+        crs.setPassword("");
+        crs.setCommand("SELECT * FROM tbl_item");
+        crs.setPageSize(pageSize);
+        crs.execute();
     }
-}
 
-public boolean nextPage() throws SQLException {
-    if (!crs.isAfterLast()) {
-        crs.nextPage();
-        return true;
+    public void showCurrentPage() throws SQLException {
+        crs.beforeFirst();
+        int rows = 0;
+        while (crs.next()) {
+            System.out.println(
+                    crs.getInt("id") + " | "
+                    + crs.getString("itemname") + " | "
+                    + crs.getInt("price") + " | "
+                    + crs.getInt("quantity") + " | "
+                    + crs.getString("remarks")
+            );
+            rows++;
+            if (rows >= pageSize) {
+                break;
+            }
+        }
     }
-    return false;
-}
 
-public boolean previousPage() throws SQLException {
-    if (!crs.isBeforeFirst()) {
-        crs.previousPage();
-        return true;
+    public boolean nextPage() throws SQLException {
+        if (!crs.isAfterLast()) {
+            crs.nextPage();
+            return true;
+        }
+        return false;
     }
-    return false;
-}
 
-    
+    public boolean previousPage() throws SQLException {
+        if (!crs.isBeforeFirst()) {
+            crs.previousPage();
+            return true;
+        }
+        return false;
+    }
 
     public static void main(String[] args) {
         try {
             Item i = new Item();
-          i.test();
+            i.test();
         } catch (Exception ex) {
             Logger.getLogger(Item.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
+
+    public boolean decreaseStock(int buyQty) throws Exception {
+
+        // First load full item details
+        if (!loadFromDB()) {
+            return false; // item not found
+        }
+
+        if (this.quantity < buyQty) {
+            return false; // not enough stock
+        }
+
+        Connection con = DBConnect.getConnection();
+        String updateSql = "UPDATE tbl_item SET quantity = quantity - ? WHERE id = ?";
+        PreparedStatement psUpdate = con.prepareStatement(updateSql);
+        psUpdate.setInt(1, buyQty);
+        psUpdate.setInt(2, this.id);
+        psUpdate.executeUpdate();
+
+        // Update local object quantity too
+        this.quantity -= buyQty;
+
+        return true;
+    }
+// Load item details from DB by id
+public boolean loadFromDB() throws Exception {
+    if (this.id == 0) {
+        return false; // no id set
+    }
+
+    Connection con = DBConnect.getConnection();
+    String query = "SELECT * FROM tbl_item WHERE id = ?";
+    PreparedStatement ps = con.prepareStatement(query);
+    ps.setInt(1, this.id);
+    ResultSet rs = ps.executeQuery();
+
+    if (rs.next()) {
+        this.itemname = rs.getString("itemname");
+        this.price = rs.getInt("price");
+        this.quantity = rs.getInt("quantity");
+        this.remarks = rs.getString("remarks");
+        return true; // loaded successfully
+    } else {
+        return false; // item not found
+    }
+}
+
+
 
     public void test() throws SQLException {
 //        RowSet is disconnected 
 //you can update data in db from rowset by default
 //types - jdbc rowset, cached rowset, xmlrowset/web rowset
 
-Item item = new Item();
-item.initPagination();       
-System.out.println("Page 1:");
-item.showCurrentPage();      
+        Item item = new Item();
+        item.initPagination();
+        System.out.println("Page 1:");
+        item.showCurrentPage();
 
-System.out.println("\nNext Page:");
-item.nextPage();             
-item.showCurrentPage();
+        System.out.println("\nNext Page:");
+        item.nextPage();
+        item.showCurrentPage();
 
-System.out.println("\nPrevious Page:");
-item.previousPage();         
-item.showCurrentPage();
+        System.out.println("\nPrevious Page:");
+        item.previousPage();
+        item.showCurrentPage();
 
-
-        CachedRowSet rs=RowSetProvider.newFactory().createCachedRowSet();
+        CachedRowSet rs = RowSetProvider.newFactory().createCachedRowSet();
         rs.setPageSize(5);
-     String user="root";
-String password="";
-  String url = "jdbc:mysql://localhost/grocery";
-    rs.setUrl(url);
-    rs.setUsername(user);
-    rs.setPassword(password);
-    rs.setCommand("select * from tbl_item");
-    rs.execute();
-    rs.nextPage();
-    
-    rs.last();
-    rs.updateString("itemname","new itemname fromrowset");
-    System.out.println(rs.getRow());
-    
-    
+        String user = "root";
+        String password = "";
+        String url = "jdbc:mysql://localhost/grocery";
+        rs.setUrl(url);
+        rs.setUsername(user);
+        rs.setPassword(password);
+        rs.setCommand("select * from tbl_item");
+        rs.execute();
+        rs.nextPage();
+
+        rs.last();
+        rs.updateString("itemname", "new itemname fromrowset");
+        System.out.println(rs.getRow());
 
     }
 }

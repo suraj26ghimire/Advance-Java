@@ -25,52 +25,52 @@ function addToCart() {
     displayCartInTable()
 }
 
-function displayCartInTable(){
-    $("#cartbody").html=""
-    var body="";
-    var total=0;
-    for(var i=0;i<cart.length;i++){
-        body+="<tr>"
-        item=cart[i];
-        body+="<td>"+(i+1)
-        body+="<td>"+item.itemname;
-        body+="<td>"+item.price;
-        body+="<td>"+item.quantity;
-        body+="<td>"+item.price*item.quantity;
-        total+=item.price*item.quantity;
-        body+="<td><button class='btn delete' onclick='event.preventDefault();cart.splice("+i+",1);displayCartInTable();'>Delete</button>";
-        
-        
-        body+="</tr>"
+function displayCartInTable() {
+    $("#cartbody").html = ""
+    var body = "";
+    var total = 0;
+    for (var i = 0; i < cart.length; i++) {
+        body += "<tr>"
+        item = cart[i];
+        body += "<td>" + (i + 1)
+        body += "<td>" + item.itemname;
+        body += "<td>" + item.price;
+        body += "<td>" + item.quantity;
+        body += "<td>" + item.price * item.quantity;
+        total += item.price * item.quantity;
+        body += "<td><button class='btn delete' onclick='event.preventDefault();cart.splice(" + i + ",1);displayCartInTable();'>Delete</button>";
+
+
+        body += "</tr>"
     }
-    body+="<tr><td colspan=4 align=center>total<td>"+total
+    body += "<tr><td colspan=4 align=center>total<td>" + total
     console.log(body)
-     $("#cartbody").html(body)
+    $("#cartbody").html(body)
 }
 
-function sendToServer(){
-    var finalCart={'itemDetails':cart,"vendor":$("#vendor").val(),"transaction_date":new Date().toDateString()}
+function sendToServer() {
+    var finalCart = {'itemDetails': cart, "vendor": $("#vendor").val(), "transaction_date": new Date().toDateString()}
     console.clear()
     console.log(finalCart);
-    
+
     $.ajax({
         url: "/ServeletProject/savePurchase", // URL where you want to send the file
         type: 'POST',
         data: JSON.stringify(finalCart),
         beforeSend: function () {
-        $(".content").html("<div class='loader'></div>");      
-          },
+            $(".content").html("<div class='loader'></div>");
+        },
         success: function (response) {
-            window.location.href=response;
-            },
+            window.location.href = response;
+        },
         error: function (jqXHR, textStatus, errorThrown) {
-           
-           alert(jqXHR.responseText );
+
+            alert(jqXHR.responseText);
         }
     });
-    
-    
-    
+
+
+
 }
 
 function setActiveClass(pname) {
@@ -379,6 +379,26 @@ function openUpdateConfirm(message) {
         }
     });
 }
+
+function buyItem(id) {
+    let qty = document.getElementById("qty_" + id).value;
+    $.ajax({
+        url: "${pageContext.request.contextPath}/item",
+        type: "POST",
+        data: {
+            action: "purchase",
+            itemId: itemId,
+            buyQty: qty
+        },
+        success: function () {
+            // reload Display Items
+            location.href = "${pageContext.request.contextPath}/View/DisplayItem.jsp";
+        }
+    });
+
+}
+
+
 
 
 // ========== SHOW CONFIRMATION MODAL ==========

@@ -27,8 +27,8 @@
 	<a href="${pageContext.request.contextPath}/View/DisplayUser.jsp" >Display User</a>
 	<a href="${pageContext.request.contextPath}/View/PurchaseItem.jsp" >Purchase</a>
 	<a href="${pageContext.request.contextPath}/View/DisplayPurchase.jsp" >Display Purchase Data</a>
-	<a href="" >Sales</a>
-	<a href="">Stock</a>
+	<a href="${pageContext.request.contextPath}/View/Sales.jsp" >Sales</a>
+	<a href="${pageContext.request.contextPath}/View/Stock.jsp">Stock</a>
 </div>
     
     
